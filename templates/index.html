@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PingME</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="{{ url_for('static', filename='ChatGPT Image Nov 21, 2025, 10_56_21 PM.png') }}"
+    />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --text: #e2e8f0;
+        --card: #1e293b;
+        --accent: #3b82f6;
+        --accent-soft: #60a5fa;
+        --border: #334155;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+        display: flex;
+        justify-content: center;
+      }
+      .layout {
+        width: 100%;
+        max-width: 1400px;
+        display: flex;
+      }
+      .left-sidebar {
+        width: 260px;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .left-sidebar a {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        font-size: 1.2rem;
+        padding: 10px 15px;
+        border-radius: 30px;
+        text-decoration: none;
+        color: var(--text);
+        width: fit-content;
+      }
+      .left-sidebar a:hover {
+        background: var(--card);
+      }
+      .feed {
+        width: 600px;
+        margin-left: 260px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        min-height: 100vh;
+      }
+      .feed header {
+        position: sticky;
+        top: 0;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(10px);
+        padding: 15px;
+        font-weight: 700;
+        font-size: 1.4rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .post {
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+      }
+      .post .user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .post .user img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .post .content {
+        font-size: 1rem;
+        margin-bottom: 10px;
+      }
+      .follow-btn {
+        background: #1da1f2;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .right-sidebar {
+        width: 350px;
+        padding: 16px;
+        position: fixed;
+        top: 0;
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        font-family: "Segoe UI", sans-serif;
+      }
+      .profile-summary {
+        background: var(--bg);
+        padding: 12px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid var(--border);
+      }
+      .profile-summary img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+      }
+      .profile-info {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .profile-info strong {
+        font-size: 16px;
+      }
+      .profile-info span {
+        font-size: 12px;
+        color: gray;
+      }
+      .edit-profile-btn {
+        background: #1da1f2;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 12px;
+      }
+      .suggested-people,
+      .fun-widget {
+        background: var(--bg);
+        padding: 12px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+      }
+      .suggested-people h4,
+      .fun-widget h4 {
+        margin-bottom: 12px;
+        font-size: 16px;
+      }
+      .suggestion-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .suggestion-item img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+      }
+      .user-info {
+        flex-grow: 1;
+        margin-left: 10px;
+        display: flex;
+        flex-direction: column;
+      }
+      .like-btn,
+      .comment-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 22px;
+        color: var(--muted);
+        transition: color 0.3s, transform 0.2s;
+      }
+
+      .like-btn:hover,
+      .comment-btn:hover {
+        color: var(--accent);
+        transform: scale(1.15);
+      }
+
+      .like-btn.liked {
+        color: #ef4444;
+      }
+
+      .comment-btn {
+        color: var(--accent);
+      }
+
+      .comment-section {
+        display: none;
+        margin-top: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        animation: fadeIn 0.3s ease;
+      }
+
+      .comment {
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+      }
+
+      .comment b {
+        color: var(--accent);
+      }
+
+      textarea {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 10px;
+        color: var(--text);
+        resize: none;
+        margin-bottom: 10px;
+        transition: all 0.2s;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .comment-section button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 600;
+      }
+
+      .comment-section button:hover {
+        background: var(--accent-2);
+      }
+      .user-info strong {
+        font-size: 14px;
+      }
+      .user-info span {
+        font-size: 12px;
+        color: gray;
+      }
+      .mobile-nav {
+        display: none;
+      }
+      @media (max-width: 1020px) {
+        .right-sidebar {
+          display: none;
+        }
+        .feed {
+          margin-left: 260px;
+          width: calc(100% - 260px);
+        }
+      }
+      @media (max-width: 780px) {
+        .left-sidebar {
+          display: none;
+        }
+        .feed {
+          width: 100%;
+          margin: 0;
+        }
+        .mobile-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          width: 100%;
+          height: 60px;
+          background: var(--card);
+          border-top: 1px solid var(--border);
+          display: flex;
+          justify-content: space-around;
+          align-items: center;
+          z-index: 999;
+        }
+        .mobile-nav a {
+          color: var(--text);
+          text-decoration: none;
+          font-size: 1.4rem;
+        }
+      }
+      /* Search dropdown */
+      .search-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-top: 5px;
+        max-height: 300px;
+        overflow-y: auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+      }
+      .search-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .search-item:hover {
+        background: #334155;
+      }
+      .search-item .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 12px;
+        border: 2px solid var(--accent);
+      }
+      .search-item a {
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 500;
+        flex-grow: 1;
+      }
+      .no-result {
+        padding: 8px 12px;
+        color: #cbd5e1;
+        text-align: center;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <!-- Left Sidebar -->
+      <div class="left-sidebar">
+        <h1 style="color: var(--accent)">PingME</h1>
+        <a href="{{ url_for('index') }}"><i class="fa fa-home"></i> Home</a>
+        <a href="{{ url_for('dashboard') }}"
+          ><i class="fa fa-user"></i> Profile</a
+        >
+        <a href="{{ url_for('create_post') }}"
+          ><i class="fa fa-plus-circle"></i> Create</a
+        >
+        <a href="{{ url_for('logout') }}"
+          ><i class="fa fa-sign-out"></i> Logout</a
+        >
+      </div>
+
+      <!-- Feed -->
+      <div class="feed">
+        <header>Home</header>
+
+        {% for post in posts %}
+        <div class="post">
+          <div class="user">
+            <img
+              src="{{ url_for('uploaded_file', filename=post.user.profile_pic) if post.user.profile_pic else url_for('static', filename='default-profile.png') }}"
+            />
+            <b>{{ post.user.username }}</b>
+            {% if session.get('user_id') and session['user_id'] != post.user.id
+            %}
+            <form
+              action="{{ url_for('follow', user_id=post.user.id) }}"
+              method="POST"
+              class="follow-btn-form"
+            >
+              <input
+                type="hidden"
+                name="follow_id"
+                value="{{ post.user.id }}"
+              />
+              <button
+                type="submit"
+                class="follow-btn"
+                data-user-id="{{ post.user.id }}"
+              >
+                {% set is_following =
+                Follow.query.filter_by(follower_id=session['user_id'],
+                followed_id=post.user.id).first() %} {% if is_following
+                %}Unfollow{% else %}Follow{% endif %}
+              </button>
+            </form>
+            {% endif %}
+          </div>
+
+          <div class="content">{{ post.content }}</div>
+
+          {% if post.attachment %} {% set ext = post.attachment.split('.')[-1]
+          %} {% if ext in ["mp4","mov","webm"] %}
+          <video controls style="width: 100%; border-radius: 20px" autoplay>
+            <source
+              src="{{ url_for('uploaded_file', filename=post.attachment) }}"
+            />
+          </video>
+          {% else %}
+          <img
+            src="{{ url_for('uploaded_file', filename=post.attachment) }}"
+            style="width: 100%; border-radius: 20px"
+          />
+          {% endif %} {% endif %}
+
+          <!-- Like & Comment Section -->
+          <div class="post-actions">
+            {% if "user_id" in session %}
+            <!-- Like button -->
+            <form
+              action="{{ url_for('like', post_id=post.id) }}"
+              method="post"
+              style="display: inline"
+            >
+              {% set liked = post.likes|selectattr("user_id", "equalto",
+              session["user_id"])|list %}
+              <button
+                type="submit"
+                class="like-btn {% if liked %}liked{% endif %}"
+              >
+                <i class="fa fa-heart"></i>
+              </button>
+              <span style="color: rgb(76, 75, 75); font-size: medium"
+                >{{ post.likes|length }} likes</span
+              >
+            </form>
+            {% else %}
+            <span style="color: rgb(154, 153, 153); font-size: medium"
+              >{{ post.likes|length }} likes</span
+            >
+            {% endif %}
+
+            <!-- Comment button -->
+            <button class="comment-btn" onclick="toggleComments({{ post.id }})">
+              <i class="fa fa-comment"></i>
+              <span style="color: rgb(76, 76, 76); font-size: medium"
+                >{{ post.comments|length }} comments</span
+              >
+            </button>
+          </div>
+
+          <!-- Comment Section -->
+          <div class="comment-section" id="comments-{{ post.id }}">
+            {% for comment in post.comments %}
+            <div class="comment">
+              <b>{{ comment.user.username }}</b>: {{ comment.content }}
+            </div>
+            {% endfor %} {% if "user_id" in session %}
+            <form
+              action="{{ url_for('comment', post_id=post.id) }}"
+              method="post"
+            >
+              <textarea
+                name="content"
+                placeholder="Write a comment..."
+                required
+              ></textarea>
+              <button type="submit">Add Comment</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <script>
+        function toggleDropdown(value) {
+          const dropdown = document.getElementById("search-dropdown");
+          if (value.trim() !== "") {
+            dropdown.style.display = "block";
+          } else {
+            dropdown.style.display = "none";
+          }
+        } // Close dropdown if clicked outside document.addEventListener("click", function(e) { const search = document.getElementById("search"); const dropdown = document.getElementById("search-dropdown"); if (!search.contains(e.target) && !dropdown.contains(e.target)) { dropdown.style.display = "none"; } });
+
+        function toggleComments(postId) {
+          let section = document.getElementById("comments-" + postId);
+          section.style.display =
+            section.style.display === "block" ? "none" : "block";
+        }
+        // Handle Like button without reload
+        document.querySelectorAll(".like-btn").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            e.preventDefault();
+            const form = e.target.closest("form");
+            const postId = form.action.split("/").pop();
+
+            const response = await fetch(`/likes/${postId}`, {
+              method: "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              const icon = form.querySelector(".like-btn i");
+              const countSpan = form.querySelector("span");
+              form
+                .querySelector(".like-btn")
+                .classList.toggle("liked", data.liked);
+              countSpan.textContent = `${data.like_count} likes`;
+            }
+          });
+        });
+
+        // Handle Comment form without reload
+        document.querySelectorAll(".comment-section form").forEach((form) => {
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const postId = form.action.split("/").pop();
+            const formData = new FormData(form);
+
+            const response = await fetch(`/comment/${postId}`, {
+              method: "POST",
+              body: formData,
+              headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              const commentList =
+                form.parentElement.querySelectorAll(".comment");
+              const commentContainer = form.parentElement;
+              const newComment = document.createElement("div");
+              newComment.classList.add("comment");
+              newComment.innerHTML = `<b>${data.comment.username}</b>: ${data.comment.content}`;
+              commentContainer.insertBefore(newComment, form);
+              form.reset();
+
+              const commentBtn = document.querySelector(
+                `[onclick='toggleComments(${postId})']`
+              );
+              commentBtn.querySelector(
+                "span"
+              ).textContent = `${data.comment_count} comments`;
+            }
+          });
+        });
+      </script>
+
+      <!-- Right Sidebar -->
+      <nav class="right-sidebar">
+        {% if "user_id" in session %}
+        <form onsubmit="return false;" style="position: relative">
+          <input
+            type="text"
+            name="query"
+            id="search"
+            placeholder="Search users..."
+            style="
+              padding: 8px 12px;
+              border-radius: 6px;
+              border: none;
+              width: 220px;
+              background: var(--card);
+              color: white;
+            "
+          />
+          <div
+            id="search-results"
+            class="search-dropdown"
+            style="display: none"
+          ></div>
+        </form>
+        {% endif %}
+
+        <!-- Profile Summary -->
+        <div class="profile-summary">
+          <img
+            src="{{ url_for('uploaded_file', filename=current_user.profile_pic) if current_user.profile_pic else url_for('static','default-profile.png') }}"
+            alt="Profile Pic"
+          />
+          <div class="profile-info">
+            <strong>{{ current_user.username }}</strong>
+            <span>{{ current_user.email }}</span>
+          </div>
+          <a href="{{ url_for('dashboard') }}" class="edit-profile-btn"
+            >Profile</a
+          >
+        </div>
+
+        <!-- Suggested People -->
+        <div class="suggested-people">
+          <h4>Who to follow</h4>
+          {% for user in suggestions %}
+          <div class="suggestion-item">
+            <img
+              src="{{ url_for('uploaded_file', filename=user.profile_pic) if user.profile_pic else url_for('static','default-profile.png') }}"
+              alt="Avatar"
+            />
+            <div class="user-info">
+              <a
+                href="{{ url_for('user_profile', user_id=user.id) }}"
+                style="color: white; text-decoration: none"
+                >{{ user.username }}</a
+              >
+              <span>@{{ user.username|lower }}</span>
+            </div>
+            <form
+              action="{{ url_for('follow', user_id=user.id) }}"
+              method="POST"
+              class="follow-btn-form"
+            >
+              <input type="hidden" name="follow_id" value="{{ user.id }}" />
+              <button
+                type="submit"
+                class="follow-btn"
+                data-user-id="{{ user.id }}"
+              >
+                {% set is_following =
+                Follow.query.filter_by(follower_id=session['user_id'],
+                followed_id=user.id).first() %} {% if is_following %}Unfollow{%
+                else %}Follow{% endif %}
+              </button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Fun Widget -->
+        <div class="fun-widget">
+          <h4>Fun Tip</h4>
+          <p>{{ random_fun }}</p>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="mobile-nav">
+      <a href="{{ url_for('index') }}"><i class="fa fa-home"></i></a>
+      <a href="{{ url_for('create_post') }}"
+        ><i class="fa fa-plus-circle"></i
+      ></a>
+      <a href="{{ url_for('dashboard') }}"><i class="fa fa-user"></i></a>
+    </div>
+
+    <!-- Search JS -->
+    <script>
+      const searchInput = document.getElementById("search");
+      const dropdown = document.getElementById("search-results");
+
+      searchInput?.addEventListener("input", async () => {
+        const query = searchInput.value.trim();
+        if (!query) {
+          dropdown.innerHTML = "";
+          dropdown.style.display = "none";
+          return;
+        }
+        const response = await fetch(
+          `/search_api?query=${encodeURIComponent(query)}`
+        );
+        const results = await response.json();
+        if (results.length === 0) {
+          dropdown.innerHTML = "<div class='no-result'>No users found</div>";
+          dropdown.style.display = "block";
+          return;
+        }
+        dropdown.innerHTML = results
+          .map(
+            (user) => `
+          <div class="search-item" onclick="window.location.href='/user/${
+            user.id
+          }'">
+            <img src="${
+              user.profile_pic
+                ? "/uploads/" + user.profile_pic
+                : "/static/default-profile.png"
+            }" class="avatar"/>
+            <a href="/user/${user.id}">${user.username}</a>
+          </div>
+        `
+          )
+          .join("");
+        dropdown.style.display = "block";
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!dropdown?.contains(e.target) && e.target !== searchInput)
+          dropdown.style.display = "none";
+      });
+    </script>
+
+    <!-- Follow/Unfollow & Likes JS -->
+    <script>
+      // Follow/Unfollow
+      document.querySelectorAll(".follow-btn-form").forEach((form) => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const formData = new FormData(form);
+          const userId = formData.get("follow_id");
+
+          try {
+            const response = await fetch(form.action, {
+              method: "POST",
+              body: formData,
+            });
+            const data = await response.json();
+            document
+              .querySelectorAll(`.follow-btn[data-user-id='${userId}']`)
+              .forEach((btn) => {
+                btn.textContent =
+                  data.status === "followed" ? "Unfollow" : "Follow";
+              });
+          } catch (err) {
+            console.error(err);
+          }
+        });
+      });
+
+      // Like buttons
+    </script>
+  </body>
+</html>

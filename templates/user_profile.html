@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ profile_user.username }} – Profile</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="{{ url_for('static', filename='ChatGPT Image Nov 21, 2025, 10_56_21 PM.png') }}"
+    />
+
+    <style>
+      :root {
+        --bg: #0f172a;
+        --text: #e2e8f0;
+        --card: #1e293b;
+        --accent: #3b82f6;
+        --accent-soft: #60a5fa;
+        --border: #334155;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+        display: flex;
+        justify-content: center;
+      }
+      .layout {
+        width: 100%;
+        max-width: 1400px;
+        display: flex;
+      }
+
+      /* LEFT SIDEBAR */
+      .left-sidebar {
+        width: 260px;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .left-sidebar a {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        font-size: 1.2rem;
+        padding: 10px 15px;
+        border-radius: 30px;
+        text-decoration: none;
+        color: var(--text);
+        width: fit-content;
+      }
+      .left-sidebar a:hover {
+        background: var(--card);
+      }
+
+      /* CENTER FEED */
+      .feed {
+        width: 600px;
+        margin-left: 260px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        min-height: 100vh;
+      }
+      .feed header {
+        position: sticky;
+        top: 0;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(10px);
+        padding: 15px;
+        font-weight: 700;
+        font-size: 1.4rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .post {
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+      }
+      .post .user {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 10px;
+        align-items: center;
+      }
+      .post .user img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      /* RIGHT SIDEBAR */
+      .right-sidebar {
+        width: 350px;
+        padding: 16px;
+        position: fixed;
+        top: 0;
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .profile-summary,
+      .suggested-people,
+      .fun-widget {
+        background: var(--card);
+        padding: 12px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+      }
+      .profile-summary img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+      }
+      .post img,
+      video {
+        width: 100%;
+        border-radius: 20px;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 1020px) {
+        .right-sidebar {
+          display: none;
+        }
+        .feed {
+          margin-left: 260px;
+          width: calc(100% - 260px);
+        }
+      }
+      @media (max-width: 780px) {
+        .left-sidebar {
+          display: none;
+        }
+        .feed {
+          width: 100%;
+          margin: 0;
+        }
+        .mobile-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          width: 100%;
+          height: 60px;
+          background: var(--card);
+          border-top: 1px solid var(--border);
+          display: flex;
+          justify-content: space-around;
+          align-items: center;
+          z-index: 999;
+        }
+        .mobile-nav a {
+          color: var(--text);
+          text-decoration: none;
+          font-size: 1.4rem;
+        }
+      }
+      .follow-btn {
+        background: #1da1f2;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 20px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="layout">
+      <!-- LEFT SIDEBAR -->
+      <div class="left-sidebar">
+        <h1 style="color: var(--accent)">PingME</h1>
+        <a href="{{ url_for('index') }}"><i class="fa fa-home"></i> Home</a>
+        <a href="{{ url_for('dashboard') }}"
+          ><i class="fa fa-user"></i> Profile</a
+        >
+        <a href="{{ url_for('create_post') }}"
+          ><i class="fa fa-plus-circle"></i> Create</a
+        >
+        <a href="{{ url_for('logout') }}"
+          ><i class="fa fa-sign-out"></i> Logout</a
+        >
+      </div>
+
+      <!-- CENTER FEED -->
+      <div class="feed">
+        <header>{{ profile_user.username }}</header>
+
+        <!-- USER DETAILS -->
+        <div style="padding: 20px; border-bottom: 1px solid var(--border)">
+          <img
+            src="{{ url_for('uploaded_file', filename=profile_user.profile_pic) if profile_user.profile_pic else url_for('static', filename='default-profile.png') }}"
+            style="
+              width: 90px;
+              height: 90px;
+              border-radius: 50%;
+              object-fit: cover;
+            "
+          />
+          <h2>{{ profile_user.username }}</h2>
+          <p style="opacity: 0.8">{{ profile_user.email }}</p>
+
+          {% if session.get("user_id") != profile_user.id %}
+          <form
+            method="post"
+            action="{{ url_for('follow', user_id=profile_user.id) }}"
+          >
+            <button
+              style="
+                padding: 10px 20px;
+                margin-top: 10px;
+                border: none;
+                border-radius: 25px;
+                background: var(--accent);
+                color: white;
+                cursor: pointer;
+              "
+            >
+              {% if is_following %}Unfollow{% else %}Follow{% endif %}
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        <!-- USER POSTS -->
+        {% for post in posts %}
+        <div class="post">
+          <div class="user">
+            <img
+              src="{{ url_for('uploaded_file', filename=profile_user.profile_pic) if profile_user.profile_pic else url_for('static', filename='default-profile.png') }}"
+            />
+            <b>{{ profile_user.username }}</b>
+          </div>
+
+          <div class="content">{{ post.content }}</div>
+
+          {% if post.attachment %} {% set ext = post.attachment.split('.')[-1]
+          %} {% if ext in ['mp4','mov','webm'] %}
+          <video controls>
+            <source
+              src="{{ url_for('uploaded_file', filename=post.attachment) }}"
+            />
+          </video>
+          {% else %}
+          <img src="{{ url_for('uploaded_file', filename=post.attachment) }}" />
+          {% endif %} {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <div class="right-sidebar">
+        <!-- SEARCH -->
+        <form onsubmit="return false;" style="position: relative">
+          <input
+            type="text"
+            id="search"
+            placeholder="Search users..."
+            style="
+              padding: 8px 12px;
+              width: 220px;
+              background: var(--card);
+              color: white;
+              border: none;
+              border-radius: 6px;
+            "
+          />
+          <div
+            id="search-results"
+            class="search-dropdown"
+            style="display: none"
+          ></div>
+        </form>
+
+        <!-- PROFILE SUMMARY -->
+        <div class="profile-summary">
+          <img
+            src="{{ url_for('uploaded_file', filename=current_user.profile_pic) if current_user.profile_pic else url_for('static', filename='default-profile.png') }}"
+          />
+          <div style="margin-left: 10px">
+            <strong>{{ current_user.username }}</strong><br />
+            <span style="font-size: 12px; opacity: 0.7"
+              >{{ current_user.email }}</span
+            >
+          </div>
+        </div>
+
+        <!-- WHO TO FOLLOW -->
+        <div class="suggested-people">
+          <h4>Who to follow</h4>
+          {% for user in suggestions %}
+          <div
+            class="suggestion-item"
+            style="display: flex; align-items: center; margin-bottom: 12px"
+          >
+            <img
+              src="{{ url_for('uploaded_file', filename=user.profile_pic) if user.profile_pic else url_for('static', filename='default-profile.png') }}"
+              style="width: 40px; height: 40px; border-radius: 50%"
+            />
+            <div style="margin-left: 10px; flex-grow: 1">
+              <a
+                href="{{ url_for('user_profile', user_id=user.id) }}"
+                style="color: white; text-decoration: none"
+                >{{ user.username }}</a
+              ><br />
+              <span style="font-size: 12px; opacity: 0.7"
+                >@{{ user.username|lower }}</span
+              >
+            </div>
+
+            <form
+              action="{{ url_for('follow', user_id=user.id) }}"
+              method="post"
+            >
+              <button class="follow-btn">
+                {% set is_following_user =
+                Follow.query.filter_by(follower_id=session['user_id'],
+                followed_id=user.id).first() %} {% if is_following_user
+                %}Unfollow{% else %}Follow{% endif %}
+              </button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- FUN TIP -->
+        <div class="fun-widget">
+          <h4>Fun Tip</h4>
+          <p>{{ random_fun }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <div class="mobile-nav">
+      <a href="{{ url_for('index') }}"><i class="fa fa-home"></i></a>
+      <a href="{{ url_for('create_post') }}"
+        ><i class="fa fa-plus-circle"></i
+      ></a>
+      <a href="{{ url_for('dashboard') }}"><i class="fa fa-user"></i></a>
+    </div>
+  </body>
+</html>
